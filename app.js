@@ -6,8 +6,7 @@
 
 // THINGSPEAK SETTINGS
 
-let CHANNEL_ID = localStorage.getItem("p14_channel_id");
-let READ_API_KEY = localStorage.getItem("p14_read_key");
+const CHANNEL_ID = "3569314";
 
 const UPDATE_INTERVAL = 20000;
 const OFFLINE_LIMIT = 90000;
@@ -20,41 +19,7 @@ let isLoading = false;
 // CHANNEL CONFIGURATION
 // ============================================
 
-function configureChannel() {
 
-    const channel = prompt(
-        "Enter ThingSpeak Channel ID:",
-        CHANNEL_ID || ""
-    );
-
-    if (!channel || !/^\d+$/.test(channel.trim())) {
-        return false;
-    }
-
-    const key = prompt(
-        "Enter ThingSpeak Read API Key:",
-        READ_API_KEY || ""
-    );
-
-    if (!key || !key.trim()) {
-        return false;
-    }
-
-    CHANNEL_ID = channel.trim();
-    READ_API_KEY = key.trim();
-
-    localStorage.setItem(
-        "p14_channel_id",
-        CHANNEL_ID
-    );
-
-    localStorage.setItem(
-        "p14_read_key",
-        READ_API_KEY
-    );
-
-    return true;
-}
 
 
 // ============================================
@@ -347,15 +312,7 @@ async function fetchData() {
         return;
     }
 
-    if (!CHANNEL_ID || !READ_API_KEY) {
 
-        updateConnection(
-            false,
-            "CHANNEL NOT CONFIGURED"
-        );
-
-        return;
-    }
 
     isLoading = true;
 
@@ -364,9 +321,7 @@ async function fetchData() {
         const url =
             "https://api.thingspeak.com/channels/" +
             encodeURIComponent(CHANNEL_ID) +
-            "/feeds.json?api_key=" +
-            encodeURIComponent(READ_API_KEY) +
-            "&results=60";
+            "/feeds.json?results=60";
 
         const response = await fetch(url, {
 
@@ -487,7 +442,7 @@ async function fetchData() {
 
         updateConnection(
             false,
-            "CONNECTION ERROR - CHECK SETTINGS"
+            "CONNECTION ERROR - RETRYING"
         );
 
     } finally {
@@ -515,44 +470,6 @@ document.addEventListener(
             "click",
             fetchData
         );
-
-        // Channel settings button
-
-        const settingsButton =
-            document.createElement("button");
-
-        settingsButton.textContent = "Channel Settings";
-
-        settingsButton.style.cssText = `
-            width: 100%;
-            padding: 14px;
-            margin-top: 12px;
-            background: #334155;
-            color: white;
-            border: none;
-            border-radius: 14px;
-            cursor: pointer;
-            font-size: 14px;
-        `;
-
-        refreshButton.after(settingsButton);
-
-        settingsButton.addEventListener(
-            "click",
-            () => {
-
-                if (configureChannel()) {
-                    fetchData();
-                }
-
-            }
-        );
-
-        if (!CHANNEL_ID || !READ_API_KEY) {
-
-            configureChannel();
-
-        }
 
         fetchData();
 
