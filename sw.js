@@ -1,17 +1,20 @@
 
 // ============================================
 // P14 SMART MONITOR
-// SERVICE WORKER - VERSION 1.0
+// SERVICE WORKER - VERSION 2.0
+// AUTOMATIC THINGSPEAK CONNECTION
 // ============================================
 
-const CACHE_NAME = "p14-smart-monitor-v1";
+const CACHE_NAME = "p14-smart-monitor-v2";
 
 const APP_FILES = [
     "./",
     "./index.html",
     "./style.css",
     "./app.js",
-    "./manifest.json"
+    "./manifest.json",
+    "./icon-192.png",
+    "./icon-512.png"
 ];
 
 
@@ -23,7 +26,13 @@ self.addEventListener("install", event => {
 
         caches.open(CACHE_NAME).then(cache => {
 
-            return cache.addAll(APP_FILES);
+            return cache.addAll(
+                APP_FILES.map(file =>
+                    new Request(file, {
+                        cache: "reload"
+                    })
+                )
+            );
 
         }).then(() => self.skipWaiting())
 
@@ -71,7 +80,7 @@ self.addEventListener("fetch", event => {
         return;
     }
 
-    // Do not cache ThingSpeak API requests
+    // Never cache ThingSpeak API requests
     // or other external resources
 
     if (url.origin !== self.location.origin) {
@@ -82,17 +91,29 @@ self.addEventListener("fetch", event => {
 
     event.respondWith(
 
-        fetch(request).then(response => {
+        fetch(request, {
+            cache: "no-cache"
+        }).then(async response => {
 
             if (response.ok) {
 
                 const responseCopy = response.clone();
 
-                caches.open(CACHE_NAME).then(cache => {
+                try {
 
-                    cache.put(request, responseCopy);
+                    const cache =
+                        await caches.open(CACHE_NAME);
 
-                });
+                    await cache.put(
+                        request,
+                        responseCopy
+                    );
+
+                } catch (error) {
+
+                    console.log("Cache update skipped");
+
+                }
 
             }
 
@@ -100,8 +121,11 @@ self.addEventListener("fetch", event => {
 
         }).catch(async () => {
 
+            const cache =
+                await caches.open(CACHE_NAME);
+
             const cachedResponse =
-                await caches.match(request);
+                await cache.match(request);
 
             if (cachedResponse) {
                 return cachedResponse;
@@ -110,7 +134,7 @@ self.addEventListener("fetch", event => {
             if (request.mode === "navigate") {
 
                 const fallback =
-                    await caches.match("./index.html");
+                    await cache.match("./index.html");
 
                 if (fallback) {
                     return fallback;
