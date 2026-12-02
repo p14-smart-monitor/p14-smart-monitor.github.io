@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#0f172a">
+
+    <title>P14 Smart Monitor</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">P14</div>
+
+        <h1>SMART MONITOR</h1>
+
+        <p>Smart Air & Noise Monitoring</p>
+
+        <div id="connection-status" class="status">
+            Connecting...
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="card air-card">
+
+            <h2>Air Quality</h2>
+
+            <div class="measurement">
+                <span id="air-value">--</span>
+                <span class="unit">ADC</span>
+            </div>
+
+            <p>MQ-135 Air Sensor</p>
+
+            <p>Experimental Threshold: 250 ADC</p>
+
+            <div class="chart-container">
+                <canvas id="airChart"></canvas>
+            </div>
+
+        </section>
+
+        <div class="sensor-grid">
+
+            <section class="card">
+
+                <h2>Noise Detection</h2>
+
+                <div id="noise-value"
+                     class="measurement">--</div>
+
+                <p id="noise-status">
+                    Waiting for data
+                </p>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Alarm Status</h2>
+
+                <div id="alarm-status"
+                     class="alarm-status">
+                    WAITING
+                </div>
+
+                <p>
+                    Alarm Level:
+                    <span id="alarm-value">--</span>
+                </p>
+
+            </section>
+
+        </div>
+
+        <section class="card">
+
+            <h2>Alarm Indicators</h2>
+
+            <div class="indicator-row">
+                <span id="green-led"
+                      class="led green"></span>
+                <span>Normal</span>
+            </div>
+
+            <div class="indicator-row">
+                <span id="yellow-led"
+                      class="led yellow"></span>
+                <span>Noise Alert</span>
+            </div>
+
+            <div class="indicator-row">
+                <span id="red-led"
+                      class="led red"></span>
+                <span>Air Alert</span>
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h2>Alarm History</h2>
+
+            <div id="alarm-history">
+                No data available
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h2>System Information</h2>
+
+            <div class="info-row">
+                <span>Controller</span>
+                <span>Arduino Uno</span>
+            </div>
+
+            <div class="info-row">
+                <span>Wi-Fi Module</span>
+                <span>ESP8266</span>
+            </div>
+
+            <div class="info-row">
+                <span>Cloud Platform</span>
+                <span>ThingSpeak</span>
+            </div>
+
+            <div class="info-row">
+                <span>Update Interval</span>
+                <span>20 seconds</span>
+            </div>
+
+            <div class="info-row">
+                <span>Last Update</span>
+                <span id="last-update">--</span>
+            </div>
+
+        </section>
+
+        <button id="refresh-button">
+            Refresh Data
+        </button>
+
+    </main>
+
+    <footer>
+
+        <p>P14 Smart Air & Noise Monitoring</p>
+
+        <p>Computer Engineering Design Project</p>
+
+        <p>Istanbul Okan University</p>
+
+        <p>2026</p>
+
+    </footer>
+
+</body>
+</html>
