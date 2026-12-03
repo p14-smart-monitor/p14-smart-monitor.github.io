@@ -8,12 +8,13 @@
 
     <meta name="theme-color" content="#0f172a">
 
-    <title>P14 Smart Monitor</title>
+    <title>P14 Smart Monitor V3.0</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="ai-engine.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 
@@ -24,7 +25,11 @@
 
         <h1>SMART MONITOR</h1>
 
-        <p>Smart Air & Noise Monitoring</p>
+        <p>AI-Powered Air & Noise Monitoring</p>
+
+        <div class="version-label">
+            VERSION 3.0 | AI EDITION
+        </div>
 
         <div id="connection-status" class="status">
             Connecting...
@@ -33,9 +38,29 @@
 
     <main class="dashboard">
 
+        <!-- SMART WARNING SYSTEM -->
+
+        <section class="card warning-card"
+                 id="smart-warning"
+                 aria-live="polite">
+
+            <h2>Smart Environmental Warning</h2>
+
+            <h3 id="warning-title">
+                WAITING FOR DATA
+            </h3>
+
+            <p id="warning-message">
+                Connecting to the monitoring system...
+            </p>
+
+        </section>
+
+        <!-- AIR SENSOR -->
+
         <section class="card air-card">
 
-            <h2>Air Quality</h2>
+            <h2>Air Sensor Monitoring</h2>
 
             <div class="measurement">
                 <span id="air-value">--</span>
@@ -44,13 +69,17 @@
 
             <p>MQ-135 Air Sensor</p>
 
-            <p>Experimental Threshold: 250 ADC</p>
+            <p>Experimental Alarm Threshold: 650 ADC</p>
+
+            <p>Recovery Threshold: 620 ADC</p>
 
             <div class="chart-container">
                 <canvas id="airChart"></canvas>
             </div>
 
         </section>
+
+        <!-- NOISE AND ALARM -->
 
         <div class="sensor-grid">
 
@@ -85,6 +114,207 @@
 
         </div>
 
+        <!-- AI ASSISTANT -->
+
+        <section class="card ai-card">
+
+            <div class="ai-header">
+
+                <div class="ai-icon">AI</div>
+
+                <div>
+                    <h2>P14 AI Environmental Assistant</h2>
+
+                    <p>Intelligent Environmental Analysis</p>
+                </div>
+
+            </div>
+
+            <div id="ai-model-status"
+                 class="ai-model-status">
+
+                Waiting for sensor data...
+
+            </div>
+
+            <div class="ai-stat-grid">
+
+                <div class="ai-stat">
+                    <p>Average</p>
+                    <strong id="ai-average">--</strong>
+                    <small>ADC</small>
+                </div>
+
+                <div class="ai-stat">
+                    <p>Minimum</p>
+                    <strong id="ai-minimum">--</strong>
+                    <small>ADC</small>
+                </div>
+
+                <div class="ai-stat">
+                    <p>Maximum</p>
+                    <strong id="ai-maximum">--</strong>
+                    <small>ADC</small>
+                </div>
+
+                <div class="ai-stat">
+                    <p>Standard Deviation</p>
+                    <strong id="ai-deviation">--</strong>
+                    <small>ADC</small>
+                </div>
+
+                <div class="ai-stat">
+                    <p>Analyzed Records</p>
+                    <strong id="ai-samples">--</strong>
+                    <small>Samples</small>
+                </div>
+
+                <div class="ai-stat">
+                    <p>Training Records</p>
+                    <strong id="ai-training">--</strong>
+                    <small>Samples</small>
+                </div>
+
+            </div>
+
+            <!-- TREND ANALYSIS -->
+
+            <div class="ai-panel">
+
+                <h3>Trend Analysis</h3>
+
+                <div id="ai-trend"
+                     class="ai-result">
+                    --
+                </div>
+
+                <p>
+                    Rate of change:
+                    <span id="ai-slope">--</span>
+                    ADC/min
+                </p>
+
+                <p>Method: Linear Regression</p>
+
+            </div>
+
+            <!-- ANOMALY DETECTION -->
+
+            <div class="ai-panel">
+
+                <h3>AI Anomaly Detection</h3>
+
+                <div id="ai-anomaly"
+                     class="ai-result">
+                    Waiting for model
+                </div>
+
+                <p>
+                    Anomaly Score:
+                    <span id="ai-score">--</span>
+                </p>
+
+                <div class="score-track">
+
+                    <div id="ai-score-bar"
+                         class="score-fill">
+                    </div>
+
+                </div>
+
+                <p>Experimental detection threshold: 0.65</p>
+
+                <p>Model: Isolation Forest</p>
+
+                <p>Number of trees: 100</p>
+
+            </div>
+
+            <!-- EVENT STATISTICS -->
+
+            <div class="ai-panel">
+
+                <h3>Environmental Event Statistics</h3>
+
+                <div class="info-row">
+                    <span>Noise Alert Records</span>
+                    <span id="ai-noise-events">--</span>
+                </div>
+
+                <div class="info-row">
+                    <span>Air Alert Records</span>
+                    <span id="ai-air-alerts">--</span>
+                </div>
+
+                <div class="info-row">
+                    <span>Noise Alert Rate</span>
+                    <span id="ai-noise-rate">--</span>
+                </div>
+
+                <div class="info-row">
+                    <span>Air Alert Rate</span>
+                    <span id="ai-air-rate">--</span>
+                </div>
+
+            </div>
+
+            <!-- SMART RECOMMENDATIONS -->
+
+            <div class="ai-panel recommendation-panel"
+                 id="ai-recommendation">
+
+                <h3>Smart Recommendations</h3>
+
+                <strong id="ai-recommendation-title">
+                    Waiting for analysis
+                </strong>
+
+                <p id="ai-recommendation-message">
+                    Recommendations will appear
+                    when sensor data is available.
+                </p>
+
+            </div>
+
+            <!-- DATA RELIABILITY -->
+
+            <div class="ai-panel">
+
+                <h3>Data Reliability</h3>
+
+                <p id="ai-data-status">
+                    Checking data availability...
+                </p>
+
+                <p>
+                    Minimum training requirement:
+                    30 historical samples.
+                </p>
+
+                <p>
+                    AI processing takes place locally
+                    in the browser.
+                </p>
+
+            </div>
+
+            <div class="ai-disclaimer">
+
+                Experimental monitoring prototype.
+
+                MQ-135 readings are raw ADC values.
+                The noise sensor detects sound events
+                and does not measure decibels.
+
+                AI results do not represent certified
+                environmental or medical measurements.
+
+            </div>
+
+        </section>
+
+        <!-- ALARM INDICATORS -->
+
         <section class="card">
 
             <h2>Alarm Indicators</h2>
@@ -109,6 +339,8 @@
 
         </section>
 
+        <!-- ALARM HISTORY -->
+
         <section class="card">
 
             <h2>Alarm History</h2>
@@ -119,9 +351,16 @@
 
         </section>
 
+        <!-- SYSTEM INFORMATION -->
+
         <section class="card">
 
             <h2>System Information</h2>
+
+            <div class="info-row">
+                <span>Project</span>
+                <span>P14 - Group 25</span>
+            </div>
 
             <div class="info-row">
                 <span>Controller</span>
@@ -139,8 +378,23 @@
             </div>
 
             <div class="info-row">
+                <span>AI Model</span>
+                <span>Isolation Forest</span>
+            </div>
+
+            <div class="info-row">
+                <span>Trend Algorithm</span>
+                <span>Linear Regression</span>
+            </div>
+
+            <div class="info-row">
                 <span>Update Interval</span>
-                <span>20 seconds</span>
+                <span id="update-interval">20 seconds</span>
+            </div>
+
+            <div class="info-row">
+                <span>Application Version</span>
+                <span>3.0.0</span>
             </div>
 
             <div class="info-row">
@@ -151,8 +405,32 @@
         </section>
 
         <button id="refresh-button">
-            Refresh Data
+            Refresh Data & AI Analysis
         </button>
+
+        <!-- PROJECT RESOURCES -->
+
+        <section class="card project-links">
+
+            <h2>Project Resources</h2>
+
+            <a href="https://github.com/p14-smart-monitor"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                GitHub Organization
+
+            </a>
+
+            <a href="https://github.com/p14-smart-monitor/p14-smart-monitor.github.io"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Mobile Application Repository
+
+            </a>
+
+        </section>
 
     </main>
 
@@ -160,7 +438,11 @@
 
         <p>P14 Smart Air & Noise Monitoring</p>
 
+        <p>AI-Powered Environmental Monitoring</p>
+
         <p>Computer Engineering Design Project</p>
+
+        <p>Group 25</p>
 
         <p>Istanbul Okan University</p>
 
