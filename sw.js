@@ -1,103 +1,124 @@
 
 // ============================================
-// P14 SMART MONITOR
-// SERVICE WORKER - VERSION 2.0
-// AUTOMATIC THINGSPEAK CONNECTION
+// P14 SMART MONITOR V3.0
+// AI POWERED PWA SERVICE WORKER
+// Istanbul Okan University - Group 25
 // ============================================
 
-const CACHE_NAME = "p14-smart-monitor-v2";
+"use strict";
+
+const CACHE_NAME = "p14-smart-monitor-v3";
 
 const APP_FILES = [
     "./",
     "./index.html",
     "./style.css",
     "./app.js",
+    "./ai-engine.js",
     "./manifest.json",
     "./icon-192.png",
     "./icon-512.png"
 ];
 
-
-// INSTALL
+// INSTALL NEW APPLICATION VERSION
 
 self.addEventListener("install", event => {
 
     event.waitUntil(
 
-        caches.open(CACHE_NAME).then(cache => {
+        caches.open(CACHE_NAME)
 
-            return cache.addAll(
-                APP_FILES.map(file =>
-                    new Request(file, {
-                        cache: "reload"
-                    })
-                )
-            );
+            .then(cache => {
 
-        }).then(() => self.skipWaiting())
+                return cache.addAll(
+
+                    APP_FILES.map(file =>
+
+                        new Request(file, {
+                            cache: "reload"
+                        })
+
+                    )
+
+                );
+
+            })
+
+            .then(() => self.skipWaiting())
 
     );
 
 });
 
-
-// ACTIVATE
+// ACTIVATE AND REMOVE OLD CACHE
 
 self.addEventListener("activate", event => {
 
     event.waitUntil(
 
-        caches.keys().then(keys => {
+        caches.keys()
 
-            return Promise.all(
+            .then(keys => {
 
-                keys
-                    .filter(key =>
-                        key.startsWith("p14-smart-monitor-") &&
-                        key !== CACHE_NAME
-                    )
-                    .map(key => caches.delete(key))
+                return Promise.all(
 
-            );
+                    keys
 
-        }).then(() => self.clients.claim())
+                        .filter(key =>
+
+                            key.startsWith(
+                                "p14-smart-monitor-"
+                            ) &&
+
+                            key !== CACHE_NAME
+
+                        )
+
+                        .map(key =>
+                            caches.delete(key)
+                        )
+
+                );
+
+            })
+
+            .then(() => self.clients.claim())
 
     );
 
 });
 
-
-// FETCH
+// NETWORK FIRST - CACHE FALLBACK
 
 self.addEventListener("fetch", event => {
 
     const request = event.request;
     const url = new URL(request.url);
 
-    // Only handle GET requests
+    // ONLY HANDLE GET REQUESTS
 
     if (request.method !== "GET") {
         return;
     }
 
-    // Never cache ThingSpeak API requests
-    // or other external resources
+    // NEVER CACHE THINGSPEAK OR EXTERNAL APIs
 
     if (url.origin !== self.location.origin) {
         return;
     }
 
-    // Network first, cache fallback
-
     event.respondWith(
 
         fetch(request, {
             cache: "no-cache"
-        }).then(async response => {
+        })
+
+        .then(async response => {
 
             if (response.ok) {
 
-                const responseCopy = response.clone();
+                const responseCopy =
+                    response.clone();
 
                 try {
 
@@ -111,7 +132,10 @@ self.addEventListener("fetch", event => {
 
                 } catch (error) {
 
-                    console.log("Cache update skipped");
+                    console.warn(
+                        "Cache update skipped:",
+                        error
+                    );
 
                 }
 
@@ -119,7 +143,9 @@ self.addEventListener("fetch", event => {
 
             return response;
 
-        }).catch(async () => {
+        })
+
+        .catch(async () => {
 
             const cache =
                 await caches.open(CACHE_NAME);
@@ -130,6 +156,8 @@ self.addEventListener("fetch", event => {
             if (cachedResponse) {
                 return cachedResponse;
             }
+
+            // OFFLINE APPLICATION FALLBACK
 
             if (request.mode === "navigate") {
 
@@ -143,13 +171,17 @@ self.addEventListener("fetch", event => {
             }
 
             return new Response(
+
                 "Offline - Resource unavailable",
+
                 {
                     status: 503,
+
                     headers: {
                         "Content-Type": "text/plain"
                     }
                 }
+
             );
 
         })
